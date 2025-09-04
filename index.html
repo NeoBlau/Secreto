@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Secreto</title>
+  <style>html,body,#meet{height:100%;margin:0}</style>
+  <script src="https://8x8.vc/external_api.js"></script>
+</head>
+<body>
+  <div id="meet"></div>
+  <script>
+    // читаем параметры из URL или запрашиваем у пользователя
+    const params = new URLSearchParams(location.search);
+    const roomName = params.get('room') || prompt('Введите имя комнаты (у обоих должно быть одинаково)');
+    const displayName = params.get('name') || prompt('Как отображаться в звонке? (например: Андрей)');
+    const passwd = prompt('Придумайте пароль для комнаты и передайте его девушке (он будет установлен сейчас)');
+
+    if (!roomName) {
+      document.body.innerHTML = '<p>Комната не задана. Обновите страницу с ?room=имя или введите имя вручную.</p>';
+      throw new Error('No room name');
+    }
+
+    const domain = '8x8.vc'; // можно заменить на 'meet.jit.si'
+    const options = {
+      roomName,
+      parentNode: document.getElementById('meet'),
+      userInfo: { displayName },
+      configOverwrite: { prejoinPageEnabled: false },
+      interfaceConfigOverwrite: { MOBILE_APP_PROMO: false }
+    };
+
+    const api = new JitsiMeetExternalAPI(domain, options);
+
+    api.on('videoConferenceJoined', () => {
+      if (passwd) {
+        try { api.executeCommand('password', passwd); } catch(e) { console.warn(e); }
+      }
+    });
+  </script>
+</body>
+</html>
